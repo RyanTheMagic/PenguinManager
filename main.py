@@ -301,6 +301,8 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                     bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} ⛔🐖  ·  R$ {valorResgatado}\nSaldo ✅ : R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\nCofre ⛔ : R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\n\n🐷 Resgatado no Cofre este mês: R$ {buscarCategDep(categID,mes_ano,bancoID)['total']}</b>",
                                      parse_mode="HTML")
 
+            @bot.callback_query_handler(func=lambda clique: clique.data.startswith('transfbanco'))
+
                 #@bot.callback_query_handler(func=lambda clique: clique.data == 'transferenciaData' bancoID: bancoID)
             #def digitarValorTransf(bancoID: bancoID, clique: types.CallbackQuery):
 
