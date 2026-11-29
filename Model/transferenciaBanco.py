@@ -111,3 +111,37 @@ def sacarCofre(valor: float, idBanco: int):
     cursor.close()
     conexao.close()
     return cursor.rowcount == 1
+
+def transfBanco(valor: float, bancoIDOrigem: int, bancoIDDestino: int, categID: int):
+    conexao = sqlite3.connect('bot.db')
+    conexao.row_factory = sqlite3.Row
+
+    cursor = conexao.cursor()
+
+    cursor.execute('''
+    UPDATE BANCOS_USUARIO
+    set saldoBanco = saldoBanco - ?
+    where bancoID = ?
+    and saldoBanco >= ?
+''', (valor, bancoIDOrigem, valor))
+
+    if cursor.rowcount > 0:
+        cursor.execute('''
+        UPDATE BANCOS_USUARIO
+        set saldoBanco = saldoBanco + ?
+        where bancoID = ?;
+    ''', (valor, bancoIDDestino))
+        if cursor.rowcount > 0:
+            cursor.execute('''
+            INSERT INTO RELATORIO_MOVIMENTACOES
+            (valorMov,categID,bancoID) values (?,?,?)
+        ''', (valor, categID, bancoIDOrigem))
+            conexao.commit()
+        
+
+    cursor.close()
+    conexao.close()
+
+    return cursor.rowcount == 1
+
+     

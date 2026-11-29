@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 import telebot
 from datetime import datetime
 from telebot import types
-from Model.transferenciaBanco import transferenciaBanco
+from Model.transferenciaBanco import transfBanco
 from Model.transferenciaBanco import saqueBanco
 from Model.transferenciaBanco import depositoBanco
 from Model.transferenciaBanco import guardarDinheiro
@@ -346,6 +346,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                         bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>Valor: R$ {valorTransf}\n💵 Conta: R$ {saldoAtualOrigem}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
                                          parse_mode="HTML")
                     else:
+                        transfBanco(valorTransf, bancoOrigem, bancoDestino, categID)
                         bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🏦➡️🏦  ·  R$ {valorTransf}\n{especificarBanco(bancoOrigem)['nomeBanco']} {especificarBanco(bancoOrigem)['emojiBanco']}: R$ {saldoAtualOrigem} → R$ {especificarBanco(bancoOrigem)['saldoBanco']}  ❌\n{especificarBanco(bancoDestino)['nomeBanco']} {especificarBanco(bancoDestino)['emojiBanco']}: R$ {saldoAtualDestino} → R$ {especificarBanco(bancoDestino)['saldoBanco']}  ✅\n\n{especificarBanco(bancoOrigem)['emojiBanco']} {especificarBanco(bancoOrigem)['nomeBanco']} transferiu este mês: R$ {buscarCategDep(categID,mes_ano,bancoOrigem)['total']}</b>",
                                          parse_mode="HTML")
 
