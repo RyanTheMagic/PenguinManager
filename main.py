@@ -16,6 +16,7 @@ from Model.especificarTipoTransfCateg import especificarTipoTransfCateg
 from Model.especificarCateg import especificarCateg
 from Model.buscarMovTipoOper import buscarMovTipoOper
 from Model.buscarCategMes import buscarCategMes
+from Model.buscarCategMes import buscarCategDep
 
 
 load_dotenv()
@@ -132,7 +133,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
 
             tecladoEspecBanco.add(botaoSaque, botaoDeposito,botaoGuardarDin,botaoResgatarCofre,botaoTransfBanco)
 
-            bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {buscarMovTipoOper(0,mes_ano,bancoID)['total']}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} <b>{buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
+            bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {buscarMovTipoOper(0,mes_ano,bancoID)['total']}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} {buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
                              reply_markup=tecladoEspecBanco,
                              parse_mode="HTML")
 
@@ -191,7 +192,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
             ## ----- FUNÇÃO DEPOSITO ----
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('deposito'))    
             def menuCategDepos(clique: types.CallbackQuery):
-                bot.answer_callback_query(clique.id)
+                bot.answer_callback_query(clique.id) 
                 bancoID = int(clique.data.split(':')[1])
 
                 tecladoCategDepos = types.InlineKeyboardMarkup(row_width=3)
@@ -207,57 +208,37 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
 
                 tecladoCategDepos.add(*botoes)
 
-                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\n\nEscolha a categória para qual você vai investir\no valor do Depósito:",
+                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\nEm qual categoria esse depósito entra?",
                                  parse_mode="HTML",
                                  reply_markup=tecladoCategDepos)
 
-                print(clique.data.split(':')[0] == '11')
-                # -- SALDO EM CONTA
-                @bot.callback_query_handler(func=lambda clique: int(clique.data.split(':')[0]) == 11)
+                @bot.callback_query_handler(func=lambda clique: int(especificarCateg(clique.data.split(':')[0])['tipoTransf']) == 1)
                 def digitarValorDepSald(clique: types.CallbackQuery):
                     bot.answer_callback_query(clique.id)
                     bancoID = int(clique.data.split(':')[1])
                     categID = int(clique.data.split(':')[0])
 
-                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SALDO EM CONTA 💵❇️</b>\nDigite o valor do depósito:",
+                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Atual: R$ {especificarBanco(bancoID)['saldoBanco']}\n🐷 Cofre: R$ {especificarBanco(bancoID)['cofrinhoBanco']}</b>\n\nDigite o valor do depósito. Ex: 25,50",
                                                 parse_mode="HTML")
 
                     bot.register_next_step_handler(mensagem, processarValorDepSald, bancoID, categID)
                 def processarValorDepSald(msg: types.Message, bancoID: int, categID: int):
-                    saldoAtual = especificarBanco(bancoID)['saldoBanco']
-                    valorDep = float(msg.text)
-
-                    if (valorDep <= 0):
-                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SALDO EM CONTA 💵❇️</b>\n\n<b>FALHA NO DEPOSITO ❌</b>\n<i>Log: Depósito não pode ser realizado com valor negativo ou 0</i>",
-                                         parse_mode="HTML")
-                    else:
-                        depositoBanco(valorDep, bancoID, categID)
-                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SALDO EM CONTA 💵❇️</b>\nSaldo Anterior: {saldoAtual}\nSaldo Atual: {especificarBanco(bancoID)['saldoBanco']}",
-                                        parse_mode="HTML")
-                ## -- PORQUINHO
-                @bot.callback_query_handler(func=lambda clique: int(clique.data.split(':')[0]) == 12)
-                def digitarValorDepPorq(clique: types.CallbackQuery):
-                    bot.answer_callback_query(clique.id)
-                    bancoID = int(clique.data.split(':')[1])
-                    categID = int(clique.data.split(':')[0])
-
-                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - PORQUINHO 💵❇️</b>\nDigite o valor do depósito:",
-                                                parse_mode="HTML")
-
-                    bot.register_next_step_handler(mensagem, processarValorDepPorq, bancoID, categID)
-
-                def processarValorDepPorq(msg: types.Message, bancoID: int, categID: int):
+                    mes_ano = datetime.now().strftime('%Y-%m')
                     saldoAtual = especificarBanco(bancoID)['saldoBanco']
                     cofreAtual = especificarBanco(bancoID)['cofrinhoBanco']
                     valorDep = float(msg.text)
 
                     if (valorDep <= 0):
-                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - PORQUINHO 💵❇️</b>\n\n<b>FALHA NO DEPOSITO ❌</b>\n<i>Log: Depósito não pode ser realizado com valor negativo ou 0</i>",
+                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA NO DEPÓSITO 💵❇️</b>\n\n<b>Valor: R$ {valorDep}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
                                          parse_mode="HTML")
                     else:
                         depositoBanco(valorDep, bancoID, categID)
-                        bot.send_message(msg.chat.id,f'<b>PENGUIN BOT - PORQUINHO 💵❇️</b>\nSaldo Anterior: {saldoAtual}\nSaldo Atual: {especificarBanco(bancoID)['saldoBanco']}\nCofre Anterior: {cofreAtual}\nCofre Atual: {especificarBanco(bancoID)['cofrinhoBanco']}',
-                                         parse_mode="HTML")
+                        if categID == 11:
+                            bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - DEPÓSITO REALIZADO 💵❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}  ·  R$ {valorDep}\n{especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}: R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\n\n{especificarCateg(categID)['emojiCategoria']} Depositado no {especificarCateg(categID)['nomeCategoria']} este mês: R$ {buscarCategDep(categID,mes_ano,bancoID)['total']}</b>",
+                                        parse_mode="HTML")
+                        elif categID == 12:
+                            bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - DEPÓSITO REALIZADO 💵❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}  ·  R$ {valorDep}\n{especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}: R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\n\n{especificarCateg(categID)['emojiCategoria']} Depositado no {especificarCateg(categID)['nomeCategoria']} este mês: R$ {buscarCategDep(categID,mes_ano,bancoID,8)['total']}</b>",
+                                                                    parse_mode="HTML")
 
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('guardardin'))
             def digitarValorGuardar(clique: types.CallbackQuery):
