@@ -134,8 +134,8 @@ def transfBanco(valor: float, bancoIDOrigem: int, bancoIDDestino: int, categID: 
         if cursor.rowcount > 0:
             cursor.execute('''
             INSERT INTO RELATORIO_MOVIMENTACOES
-            (valorMov,categID,bancoID) values (?,?,?)
-        ''', (valor, categID, bancoIDOrigem))
+            (valorMov,categID,bancoID, bancoIDdestino) values (?,?,?,?)
+        ''', (valor, categID, bancoIDOrigem,bancoIDDestino))
             conexao.commit()
         
 
