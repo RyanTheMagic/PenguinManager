@@ -56,7 +56,7 @@ def saqueBanco(valor: float, idBanco: int, categID: int):
 
     return cursor.rowcount == 1
 
-def guardarDinheiro(valor: float, idBanco: int):
+def guardarDinheiro(valor: float, idBanco: int, categID: int):
     conexao = sqlite3.connect('bot.db')
     cursor = conexao.cursor()
 
@@ -76,7 +76,7 @@ def guardarDinheiro(valor: float, idBanco: int):
         if cursor.rowcount > 0:
             cursor.execute('''
             INSERT INTO RELATORIO_MOVIMENTACOES (valorMov, categID, bancoID) values (?,?,?)
-        ''', (valor, 8 ,idBanco))
+        ''', (valor, categID ,idBanco))
 
         conexao.commit()
 

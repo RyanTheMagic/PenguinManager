@@ -240,28 +240,35 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                             bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - DEPÓSITO REALIZADO 💵❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}  ·  R$ {valorDep}\n{especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}: R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\n\n{especificarCateg(categID)['emojiCategoria']} Depositado no {especificarCateg(categID)['nomeCategoria']} este mês: R$ {buscarCategDep(categID,mes_ano,bancoID,8)['total']}</b>",
                                                                     parse_mode="HTML")
 
+            ## ----- FUNÇÃO GUARDAR DINHEIRO ----
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('guardardin'))
             def digitarValorGuardar(clique: types.CallbackQuery):
                 bot.answer_callback_query(clique.id)
+                categID = 8 #Categoria de Guardar Dinheiro
                 bancoID = int(clique.data.split(':')[1])
                 saldoDisponivel = especificarBanco(bancoID)['saldoBanco']
+                cofreDisponivel = especificarBanco(bancoID)['cofrinhoBanco']
 
-                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\nSaldo Disponível: R${saldoDisponivel}\nDigite o valor que deseja transferir para o cofre:",
+                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} 🐷\n💵 Saldo Atual: R$ {saldoDisponivel}\n🐷 Cofre: R$ {cofreDisponivel}</b>\n\nDigite o valor do investimento. Ex: 25,50",
                                             parse_mode="HTML")
 
-                bot.register_next_step_handler(mensagem,processarValorGuardar,bancoID)
+                bot.register_next_step_handler(mensagem,processarValorGuardar,bancoID, categID)
 
-            def processarValorGuardar(msg: types.Message, bancoID: int):
+            def processarValorGuardar(msg: types.Message, bancoID: int, categID: int):
                 valorGuardar = float(msg.text)
+                mes_ano = datetime.now().strftime('%Y-%m')
                 saldoAtual = especificarBanco(bancoID)['saldoBanco']
                 cofreAtual = especificarBanco(bancoID)['cofrinhoBanco']
 
                 if (valorGuardar > saldoAtual):
-                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>FALHA AO INVESTIR ❌</b>\n<i>O valor informado é maior que o Saldo em conta</i>",
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO GUARDAR R$ 🐖❇️</b>\n\n<b>Valor: R$ {valorGuardar}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorGuardar - saldoAtual} para realização do Saque</i></b>",
+                                     parse_mode="HTML")
+                elif (valorGuardar <= 0):
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO GUARDAR R$ 🐖❇️</b>\n\n<b>Valor: R$ {valorGuardar}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
                                      parse_mode="HTML")
                 else:
-                    guardarDinheiro(valorGuardar,bancoID)
-                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>Investimento Realizado</b>",
+                    guardarDinheiro(valorGuardar,bancoID, categID)
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🐷  ·  R$ {valorGuardar}\nCofre ✅ : R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\nSaldo ⛔ : R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\n\n🐷 Depositado no Porquinho este mês: R$ {buscarCategDep(categID,mes_ano,bancoID,12)['total']}</b>",
                                                          parse_mode="HTML")
 
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('resgatarcofre'))
