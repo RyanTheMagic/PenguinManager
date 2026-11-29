@@ -9,8 +9,10 @@ def query():
     cursor = conexao.cursor()
 
     cursor.execute('''
-    update categorias_transferencia set emojiCategoria = ? where categID = ?
-''', ('🐷',12))
+    ALTER TABLE RELATORIO_MOVIMENTACOES
+    ADD COLUMN bancoIDdestino INTEGER DEFAULT NULL
+    REFERENCES BANCOS_USUARIO(bancoID);
+''')
 
     conexao.commit()
 

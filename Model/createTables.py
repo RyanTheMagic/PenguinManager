@@ -27,8 +27,10 @@ cursor.executescript('''
         data_hora TEXT DEFAULT (strftime('%d-%m-%Y %H:%M:%S', 'now', 'localtime')),
         categID integer not null,
         bancoID integer not null,
+        bancoIDdestino integer not null,
         foreign key (categID) references CATEGORIAS_TRANSFERENCIA(categID),
-        foreign key (bancoID) references BANCOS_USUARIO(bancoID)
+        foreign key (bancoID) references BANCOS_USUARIO(bancoID),
+        foreign key (bancoIDdestino) references BANCOS_USUARIO(bancoID)
     );
 
     CREATE TABLE IF NOT EXISTS CATEGORIAS_TIPOOPER (
@@ -46,12 +48,17 @@ cursor.executescript('''
     CATEGORIAS_TRANSFERENCIA.nomeCategoria as categoria,
     CATEGORIAS_TRANSFERENCIA.tipoTransf as tipoOperID,
     CATEGORIAS_TIPOOPER.nomeTipoOper as tipoOperacao,
-    RELATORIO_MOVIMENTACOES.bancoID,
-    BANCOS_USUARIO.nomeBanco as banco
+    RELATORIO_MOVIMENTACOES.bancoID as bancoID_origem,
+    bancoOrigem.nomeBanco as bancoOrigem,
+    RELATORIO_MOVIMENTACOES.bancoIDdestino as bancoID_destino,
+    bancoDestino.nomeBanco as bancoDestino
     from RELATORIO_MOVIMENTACOES
 
-    left join BANCOS_USUARIO
-    on BANCOS_USUARIO.bancoID = RELATORIO_MOVIMENTACOES.bancoID
+    left join BANCOS_USUARIO bancoOrigem
+    on bancoOrigem.bancoID = RELATORIO_MOVIMENTACOES.bancoID
+
+    left join BANCOS_USUARIO bancoDestino
+    on bancoDestino.bancoID = RELATORIO_MOVIMENTACOES.bancoIDdestino
 
     left join CATEGORIAS_TRANSFERENCIA
     on CATEGORIAS_TRANSFERENCIA.categID = RELATORIO_MOVIMENTACOES.categID
