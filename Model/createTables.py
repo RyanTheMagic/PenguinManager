@@ -39,7 +39,7 @@ cursor.executescript('''
     );
     DROP VIEW IF EXISTS VIEW_MOVIMENTACOES;
 
-    create view VIEW_MOVIMENTACOES AS
+    CREATE VIEW VIEW_MOVIMENTACOES AS
     select
     RELATORIO_MOVIMENTACOES.numped,
     RELATORIO_MOVIMENTACOES.valorMov,
@@ -48,8 +48,8 @@ cursor.executescript('''
     CATEGORIAS_TRANSFERENCIA.nomeCategoria as categoria,
     CATEGORIAS_TRANSFERENCIA.tipoTransf as tipoOperID,
     CATEGORIAS_TIPOOPER.nomeTipoOper as tipoOperacao,
-    RELATORIO_MOVIMENTACOES.bancoID as bancoID_origem,
-    bancoOrigem.nomeBanco as bancoOrigem,
+    RELATORIO_MOVIMENTACOES.bancoID,
+    bancoOrigem.nomeBanco as banco,
     RELATORIO_MOVIMENTACOES.bancoIDdestino as bancoID_destino,
     bancoDestino.nomeBanco as bancoDestino
     from RELATORIO_MOVIMENTACOES
@@ -65,6 +65,16 @@ cursor.executescript('''
 
     left join CATEGORIAS_TIPOOPER
     on CATEGORIAS_TIPOOPER.tipooperID = CATEGORIAS_TRANSFERENCIA.tipoTransf;
+
+    CREATE TRIGGER IF NOT EXISTS definir_banco_destino
+    AFTER INSERT ON RELATORIO_MOVIMENTACOES
+    FOR EACH ROW
+    WHEN NEW.bancoIDdestino IS NULL
+    BEGIN
+        UPDATE RELATORIO_MOVIMENTACOES
+        SET bancoIDdestino = NEW.bancoID
+        WHERE numped = NEW.numped;
+    END;
 ''')
 
 conexao.commit()

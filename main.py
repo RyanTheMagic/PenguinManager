@@ -46,6 +46,7 @@ def testeMenu(msg: types.Message):
 @bot.message_handler(["menu"])
 def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando for digitado /menu
     tecladoMenuPrincipal = types.InlineKeyboardMarkup(row_width=2) #Cria teclado do Menu
+    ultMov = buscarUltMov()
 
     saldoPrincipal = 0
     cofre = 0
@@ -67,8 +68,13 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
 
     tecladoMenuPrincipal.add(botao_nome, botao_sobre) #Adiciona os botões
 
+    if (ultMov['bancoID'] == ultMov['bancoID_destino']):
+        mensagemMenuPrin = f'<b>PENGUIN BOT - MENU PRINCIPAL</b>\nFala meu nobre, seja Bem-vindo!\nSou o PenguinBot 🐧. Do que precisas hoje?\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Em contas: R$ {saldoPrincipal}\n🐷 Nos cofres: R$ {cofre}</b>\n━━━━━━━━━━━━━━\n\n<b>🕐 Última Movimentação: \n{buscarUltMov()['emojiCategoria']} {buscarUltMov()['categoria']} · R$ {buscarUltMov()['valorMov']}\n🏦 {ultMov['banco']} {ultMov['emojiBanco']}</b>'
+    else:
+        mensagemMenuPrin = f'<b>PENGUIN BOT - MENU PRINCIPAL</b>\nFala meu nobre, seja Bem-vindo!\nSou o PenguinBot 🐧. Do que precisas hoje?\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Em contas: R$ {saldoPrincipal}\n🐷 Nos cofres: R$ {cofre}</b>\n━━━━━━━━━━━━━━\n\n<b>🕐 Última Movimentação: \n{buscarUltMov()['emojiCategoria']} {buscarUltMov()['categoria']} · R$ {buscarUltMov()['valorMov']}\n🏦 {ultMov['banco']} {ultMov['emojiBanco']}  →  {ultMov['bancoDestino']} {ultMov['emojiBancoDest']}</b>'
+
     bot.send_message(msg.chat.id, #Informa o chat que o Bot vai enviar a mensagem
-                     f"<b>PENGUIN BOT - MENU PRINCIPAL</b>\nFala meu nobre, seja Bem-vindo!\nSou o PenguinBot 🐧. Do que precisas hoje?\n\n━━━━━━━━━━━━━━\n💰 Patrimônio: R$ {patrimonio}\n💵 Em contas: R$ {saldoPrincipal}\n🐷 Nos cofres: R$ {cofre}\n━━━━━━━━━━━━━━\n\n🕐 Última: {buscarUltMov()['emojiCategoria']} <b>{buscarUltMov()['categoria']} · R$ {buscarUltMov()['valorMov']}</b>\n", 
+                     mensagemMenuPrin, 
                      reply_markup=tecladoMenuPrincipal, #Aplica o teclaod na mensagem
                      parse_mode="HTML") #Faz aceitar marcações HTML
 

@@ -26,13 +26,24 @@ def buscarUltMov(bancoID=None):
         end as valorMov,
         VIEW_MOVIMENTACOES.categoria,
         categorias_transferencia.emojiCategoria,
+        VIEW_MOVIMENTACOES.bancoID,
         VIEW_MOVIMENTACOES.banco,
+        bancoOrg.emojiBanco,
+        VIEW_MOVIMENTACOES.bancoID_destino,
+        VIEW_MOVIMENTACOES.bancoDestino,
+        bancoDest.emojiBanco as emojiBancoDest,
         VIEW_MOVIMENTACOES.tipoOperID,
         VIEW_MOVIMENTACOES.tipoOperacao
         from VIEW_MOVIMENTACOES
 
         left join categorias_transferencia
         on categorias_transferencia.categID = VIEW_MOVIMENTACOES.categID
+
+        left join bancos_usuario bancoOrg
+        on bancoOrg.bancoID = view_movimentacoes.bancoID
+
+        left join bancos_usuario bancoDest
+        on bancoDest.bancoID = view_movimentacoes.bancoID_destino
 
         ORDER BY
         data_hora_convertida desc
