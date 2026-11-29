@@ -9,6 +9,7 @@ from Model.transferenciaBanco import depositoBanco
 from Model.transferenciaBanco import guardarDinheiro
 from Model.transferenciaBanco import sacarCofre
 from Model.listarBancos import listarBancos
+from Model.listarBancos import listarBancosExcept
 from Model.listarCategoriasTransf import listarCategoriasTransf
 from Model.buscarUltMov import buscarUltMov
 from Model.especificarBanco import especificarBanco
@@ -186,7 +187,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                                          parse_mode="HTML")
                     else:
                         saqueBanco(valorSaque,bancoID, categID)
-                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SAQUE REALIZADO 💵⛔</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}  ·  R$ {valorSaque}\n{especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}: R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\n\n{especificarCateg(categID)['emojiCategoria']} {especificarCateg(categID)['nomeCategoria']} este mês: R$ {buscarCategMes(categID, mes_ano)['total']}</b>",
+                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SAQUE REALIZADO 💵⛔</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}  ·  R$ {valorSaque}\n{especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}: R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\n\n{especificarCateg(categID)['emojiCategoria']} {especificarCateg(categID)['nomeCategoria']} este mês: R$ {buscarCategDep(categID, mes_ano,bancoID)['total']}</b>",
                                          parse_mode="HTML")
 
             ## ----- FUNÇÃO DEPOSITO ----
@@ -302,6 +303,52 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                                      parse_mode="HTML")
 
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('transfbanco'))
+            def menuBancoDisp(clique: types.CallbackQuery):
+                bot.answer_callback_query(clique.id)
+                tecladoBancosDisp = types.InlineKeyboardMarkup(row_width=2)
+                bancoID = int(clique.data.split(':')[1])
+                categID = 9
+                bancosDisp = listarBancosExcept(bancoID)
+
+                for banco in bancosDisp:
+                    botao = types.InlineKeyboardButton(
+                        f'{banco['nomeBanco']} {banco['emojiBanco']}',
+                        callback_data=f'{categID}:{banco['bancoID']}:{bancoID}'
+                    )
+                    tecladoBancosDisp.add(botao)
+
+                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>Origem: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}\n\n</b>Escolha o banco remetente.",
+                                 parse_mode="HTML",
+                                 reply_markup=tecladoBancosDisp)
+
+                @bot.callback_query_handler(func=lambda clique: int(especificarCateg(int(clique.data.split(':')[0]))['tipoTransf']) == 4)
+                def digitarValorTransf(clique: types.CallbackQuery):
+                    bot.answer_callback_query(clique.id)
+                    bancoOrigem = int(clique.data.split(':')[2])
+                    bancoDestino = int(clique.data.split(':')[1])
+                    categID = int(clique.data.split(':')[0])
+
+                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>Origem: {especificarBanco(bancoOrigem)['nomeBanco']} {especificarBanco(bancoOrigem)['emojiBanco']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoOrigem)['saldoBanco']}\n\nDestino: {especificarBanco(bancoDestino)['nomeBanco']} {especificarBanco(bancoDestino)['emojiBanco']}\n💵 Saldo Atual: R$ {especificarBanco(bancoDestino)['saldoBanco']}\n━━━━━━━━━━━━━━\nCategoria: {especificarCateg(categID)['nomeCategoria']} 🏦➡️🏦</b>\n\nDigite o valor que deseja transferir. Ex: 25,50",
+                                                parse_mode="HTML")
+
+                    bot.register_next_step_handler(mensagem, processarValorTransf, bancoOrigem, bancoDestino, categID)
+
+                def processarValorTransf(msg: types.Message, bancoOrigem: int, bancoDestino: int, categID: int):
+                    valorTransf = float(msg.text)
+                    mes_ano = datetime.now().strftime('%Y-%m')
+                    saldoAtualOrigem = especificarBanco(bancoOrigem)['saldoBanco']
+                    saldoAtualDestino = especificarBanco(bancoDestino)['saldoBanco']
+
+                    if (valorTransf > saldoAtualOrigem):
+                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>Valor: R$ {valorTransf}\n💵 Conta: R$ {saldoAtualOrigem}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorTransf - saldoAtualOrigem} para realização do Saque</i></b>",
+                                         parse_mode="HTML")
+                    elif (valorTransf <= 0):
+                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>Valor: R$ {valorTransf}\n💵 Conta: R$ {saldoAtualOrigem}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
+                                         parse_mode="HTML")
+                    else:
+                        bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🏦➡️🏦  ·  R$ {valorTransf}\n{especificarBanco(bancoOrigem)['nomeBanco']} {especificarBanco(bancoOrigem)['emojiBanco']}: R$ {saldoAtualOrigem} → R$ {especificarBanco(bancoOrigem)['saldoBanco']}  ❌\n{especificarBanco(bancoDestino)['nomeBanco']} {especificarBanco(bancoDestino)['emojiBanco']}: R$ {saldoAtualDestino} → R$ {especificarBanco(bancoDestino)['saldoBanco']}  ✅\n\n{especificarBanco(bancoOrigem)['emojiBanco']} {especificarBanco(bancoOrigem)['nomeBanco']} transferiu este mês: R$ {buscarCategDep(categID,mes_ano,bancoOrigem)['total']}</b>",
+                                         parse_mode="HTML")
+
 
                 #@bot.callback_query_handler(func=lambda clique: clique.data == 'transferenciaData' bancoID: bancoID)
             #def digitarValorTransf(bancoID: bancoID, clique: types.CallbackQuery):
