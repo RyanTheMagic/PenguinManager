@@ -9,9 +9,7 @@ def query():
     cursor = conexao.cursor()
 
     cursor.execute('''
-    ALTER TABLE RELATORIO_MOVIMENTACOES
-    ADD COLUMN bancoIDdestino INTEGER DEFAULT NULL
-    REFERENCES BANCOS_USUARIO(bancoID);
+    UPDATE RELATORIO_MOVIMENTACOES set bancoIDdestino = bancoID where numped <> 64 and categID <> 9 and bancoIDdestino is null
 ''')
 
     conexao.commit()
