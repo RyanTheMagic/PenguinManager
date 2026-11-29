@@ -37,7 +37,7 @@ def buscarCategMes(categID: int, mes_ano: datetime):
 
     return dict(resultado)
 
-#buscar Movimentacoes de Deposito
+#buscar Movimentacoes Dupla
 def buscarCategDep(categID1:int, mes_ano: datetime, bancoID: int, categID2=None):
     conexao = conectarBD.conectarBanco()
     conexao.row_factory = sqlite3.Row

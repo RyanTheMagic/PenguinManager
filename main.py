@@ -249,7 +249,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                 saldoDisponivel = especificarBanco(bancoID)['saldoBanco']
                 cofreDisponivel = especificarBanco(bancoID)['cofrinhoBanco']
 
-                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} 🐷\n💵 Saldo Atual: R$ {saldoDisponivel}\n🐷 Cofre: R$ {cofreDisponivel}</b>\n\nDigite o valor do investimento. Ex: 25,50",
+                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} 🐖❇️\n💵 Saldo Atual: R$ {saldoDisponivel}\n🐷 Cofre: R$ {cofreDisponivel}</b>\n\nDigite o valor do investimento. Ex: 25,50",
                                             parse_mode="HTML")
 
                 bot.register_next_step_handler(mensagem,processarValorGuardar,bancoID, categID)
@@ -261,42 +261,45 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                 cofreAtual = especificarBanco(bancoID)['cofrinhoBanco']
 
                 if (valorGuardar > saldoAtual):
-                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO GUARDAR R$ 🐖❇️</b>\n\n<b>Valor: R$ {valorGuardar}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorGuardar - saldoAtual} para realização do Saque</i></b>",
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO GUARDAR R$ 🐖❇️</b>\n\n<b>Valor: R$ {valorGuardar}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorGuardar - saldoAtual} para realização do Depósito</i></b>",
                                      parse_mode="HTML")
                 elif (valorGuardar <= 0):
                     bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO GUARDAR R$ 🐖❇️</b>\n\n<b>Valor: R$ {valorGuardar}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
                                      parse_mode="HTML")
                 else:
                     guardarDinheiro(valorGuardar,bancoID, categID)
-                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🐷  ·  R$ {valorGuardar}\nCofre ✅ : R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\nSaldo ⛔ : R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\n\n🐷 Depositado no Porquinho este mês: R$ {buscarCategDep(categID,mes_ano,bancoID,12)['total']}</b>",
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - GUARDAR R$ 🐖❇️</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🐖❇️  ·  R$ {valorGuardar}\nSaldo ⛔ : R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\nCofre ✅ : R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\n\n🐷 Depositado no Porquinho este mês: R$ {buscarCategDep(categID,mes_ano,bancoID,12)['total']}</b>",
                                                          parse_mode="HTML")
 
             @bot.callback_query_handler(func=lambda clique: clique.data.startswith('resgatarcofre'))
             def digitarValorResgatar(clique:types.CallbackQuery):
                 bot.answer_callback_query(clique.id)
                 bancoID = int(clique.data.split(':')[1])
+                categID = 10
+                saldoDisponivel = especificarBanco(bancoID)['saldoBanco']
                 cofreDisponivel = especificarBanco(bancoID)['cofrinhoBanco']
 
-                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\nSaldo Disponível: R${cofreDisponivel}\nDigite o valor que deseja resgatar no cofre:",
+                mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} ⛔🐖\n💵 Saldo Atual: R$ {saldoDisponivel}\n🐷 Cofre: R$ {cofreDisponivel}</b>\n\nDigite o valor do saque. Ex: 25,50",
                                             parse_mode="HTML")
 
-                bot.register_next_step_handler(mensagem, processarValorResgatar, bancoID)
+                bot.register_next_step_handler(mensagem, processarValorResgatar, bancoID, categID)
 
-            def processarValorResgatar(msg: types.Message, bancoID: int):
+            def processarValorResgatar(msg: types.Message, bancoID: int, categID: int):
                 valorResgatado = float(msg.text)
+                mes_ano = datetime.now().strftime('%Y-%m')
                 saldoAtual = especificarBanco(bancoID)['saldoBanco']
                 cofreAtual = especificarBanco(bancoID)['cofrinhoBanco']
 
                 if (valorResgatado > cofreAtual):
-                    bot.send_message(msg.chat.id, f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\n<b>FALHA AO SACAR ❌</b>\n<i>O valor informado é maior que o Saldo no Cofre</i>",
+                    bot.send_message(msg.chat.id, f"<b>PENGUIN BOT - FALHA AO RESGATAR ⛔🐖</b>\n\n<b>Valor: R$ {valorResgatado}\n🐖 Porquinho: R$ {cofreAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorResgatado - cofreAtual} para realização do Saque</i></b>",
+                                     parse_mode="HTML")
+                elif (valorResgatado <= 0):
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA AO RESGATAR ⛔🐖</b>\n\n<b>Valor: R$ {valorResgatado}\n🐖 Porquinho: R$ {cofreAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Depósito não pode ser menor ou igual a 0</i></b>",
                                      parse_mode="HTML")
                 else:
                     sacarCofre(valorResgatado,bancoID)
-                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\nSaldo Anterior: {saldoAtual}\nSaldo Atual: {especificarBanco(bancoID)['saldoBanco']}\nCofre Anterior: {cofreAtual}\nCofre Atual: {especificarBanco(bancoID)['cofrinhoBanco']}",
+                    bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - SACAR COFRE ⛔🐖</b>\n\n{especificarCateg(categID)['nomeCategoria']} ⛔🐖  ·  R$ {valorResgatado}\nSaldo ✅ : R$ {saldoAtual} → R$ {especificarBanco(bancoID)['saldoBanco']}\nCofre ⛔ : R$ {cofreAtual} → R$ {especificarBanco(bancoID)['cofrinhoBanco']}\n\n🐷 Resgatado no Cofre este mês: R$ {buscarCategDep(categID,mes_ano,bancoID)['total']}",
                                      parse_mode="HTML")
-
-
-
 
                 #@bot.callback_query_handler(func=lambda clique: clique.data == 'transferenciaData' bancoID: bancoID)
             #def digitarValorTransf(bancoID: bancoID, clique: types.CallbackQuery):
