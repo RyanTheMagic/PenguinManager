@@ -145,7 +145,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                              parse_mode="HTML")
 
             ## ----- FUNÇÃO SAQUE ----
-            @bot.callback_query_handler(func=lambda clique: clique.data.startswith('saque'))
+            @bot.callback_query_handler(func=lambda clique: (clique.data.startswith('saque') or clique.data.split(':')[-1] == 'backCategoriaSaque'))
             def menuCategSaque(clique: types.CallbackQuery):
                 bot.answer_callback_query(clique.id)
                 bancoID = int(clique.data.split(':')[1]) # Manipulação de String, divindo em indice a cada ":" para puxar o id do banco
@@ -167,27 +167,49 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                                 reply_markup=tecladoCategSaque,
                                 parse_mode="HTML")
 
-                @bot.callback_query_handler(func=lambda clique: especificarCateg(int(clique.data.split(':')[0]))['tipoTransf'] == 0)
+                @bot.callback_query_handler(func=lambda clique: (clique.data.split(':')[-1] == 'retrySaque' or (especificarCateg(int(clique.data.split(':')[0]))['tipoTransf'] == 0)))
                 def digitarValorSaque(clique: types.CallbackQuery):
+
                     bot.answer_callback_query(clique.id)
                     bancoID = int(clique.data.split(':')[1])
                     categID = int(clique.data.split(':')[0])
 
-                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
-                                                parse_mode="HTML")
+                    tecladoNavegacao = types.InlineKeyboardMarkup(row_width=1)
+                    botaoBack = types.InlineKeyboardButton(
+                        "⬅️ Categorias",
+                        callback_data=f'{categID}:{bancoID}:backCategoriaSaque'
+                    )
+                    tecladoNavegacao.add(botaoBack)
 
+                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
+                                                parse_mode="HTML",
+                                                reply_markup=tecladoNavegacao)
+                    
+                    bot.clear_step_handler_by_chat_id(clique.message.chat.id) #Limpa o passo pendente do usuário sempre que ele clica em Categorias
                     bot.register_next_step_handler(mensagem, processarValorSaque, bancoID, categID)
                     # Registra uma função para processar a próxima mensagem pelo usuário, passa
                     # as variaveis bancoID e categID como parametros
 
                 def processarValorSaque(msg: types.Message, bancoID: int, categID: int):
+                    tecladoNavegacao = types.InlineKeyboardMarkup(row_width=1)
+                    botaoRetry = types.InlineKeyboardButton(
+                        "🔄 Tentar novamente",
+                        callback_data=f'{categID}:{bancoID}:retrySaque'
+                    )
+                    botaoBack = types.InlineKeyboardButton(
+                        "⬅️ Categorias",
+                        callback_data=f'{categID}:{bancoID}:backCategoriaSaque'
+                    )
+                    tecladoNavegacao.add(botaoRetry, botaoBack)
+
                     saldoAtual = especificarBanco(bancoID)['saldoBanco']
                     valorSaque = float(msg.text)
                     mes_ano = datetime.now().strftime('%Y-%m')
 
                     if (valorSaque > saldoAtual):
                         bot.send_message(msg.chat.id,f'<b>PENGUIN BOT - FALHA NO SAQUE 💵⛔</b>\n\n<b>Valor: R$ {valorSaque}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorSaque - saldoAtual} para realização do Saque</i></b>',
-                                         parse_mode="HTML")
+                                         parse_mode="HTML",
+                                         reply_markup=tecladoNavegacao)
                     elif (valorSaque <= 0):
                         bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA NO SAQUE 💵⛔</b>\n\n<b>Valor: R$ {valorSaque}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Saque não pode ser menor ou igual a 0</i></b>",
                                          parse_mode="HTML")
