@@ -11,6 +11,7 @@ from Model.transferenciaBanco import sacarCofre
 from Model.listarBancos import listarBancos
 from Model.listarBancos import listarBancosExcept
 from Model.listarCategoriasTransf import listarCategoriasTransf
+from Model.buscarModoEdicao import buscarModoEdicao
 from Model.buscarUltMov import buscarUltMov
 from Model.especificarBanco import especificarBanco
 from Model.especificarTipoTransfCateg import especificarTipoTransfCateg
@@ -19,15 +20,15 @@ from Model.buscarMovTipoOper import buscarMovTipoOper
 from Model.buscarCategMes import buscarCategMes
 from Model.buscarCategMes import buscarCategDep
 
-
 load_dotenv()
 
+
+login = 'RyanVAL000'
 bot = telebot.TeleBot(os.getenv("tokenAPI"))
 
 @bot.message_handler(['start'])
 def testeMenu(msg: types.Message):
     tecladoTeste = types.InlineKeyboardMarkup(row_width=3)
-    
     botoes = []
     for categoria in especificarTipoTransfCateg(0):
         botao = types.InlineKeyboardButton(
@@ -98,12 +99,23 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
         textoFinal = "\n".join(resposta)
 
 
-        bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - MENU BANCOS</b>\nCOLÔNIA DE CONTAS\n\n━━━━━━━━━━━━━━\n{textoFinal}━━━━━━━━━━━━━━\n\n<b>Dados Mensais:</b>\n✅ Entrada: R$ {round(buscarMovTipoOper(1,mes_ano)['total'],2)}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano)['total'],2)} \n\nEscolha o banco de sua preferência:",
-                         reply_markup=tecladoBancoMenu,
-                         parse_mode="HTML")
+        if (buscarModoEdicao(login)['modoEdicao'] == 0):
+            bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - MENU BANCOS</b>\nCOLÔNIA DE CONTAS\n\n━━━━━━━━━━━━━━\n{textoFinal}━━━━━━━━━━━━━━\n\n<b>Dados Mensais:</b>\n✅ Entrada: R$ {round(buscarMovTipoOper(1,mes_ano)['total'],2)}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano)['total'],2)} \n\nEscolha o banco de sua preferência:",
+                             reply_markup=tecladoBancoMenu,
+                             parse_mode="HTML")
+        elif (buscarModoEdicao(login)['modoEdicao'] == 1):
+            bot.edit_message_text(f"<b>PENGUIN BOT - MENU BANCOS</b>\nCOLÔNIA DE CONTAS\n\n━━━━━━━━━━━━━━\n{textoFinal}━━━━━━━━━━━━━━\n\n<b>Dados Mensais:</b>\n✅ Entrada: R$ {round(buscarMovTipoOper(1,mes_ano)['total'],2)}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano)['total'],2)} \n\nEscolha o banco de sua preferência:",
+                             clique.message.chat.id,clique.message.message_id,
+                             reply_markup=tecladoBancoMenu,
+                             parse_mode="HTML")
+        else:
+            bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - MENU BANCOS</b>\nCOLÔNIA DE CONTAS\n\n━━━━━━━━━━━━━━\n{textoFinal}━━━━━━━━━━━━━━\n\n<b>Dados Mensais:</b>\n✅ Entrada: R$ {round(buscarMovTipoOper(1,mes_ano)['total'],2)}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano)['total'],2)} \n\nEscolha o banco de sua preferência:",
+                             reply_markup=tecladoBancoMenu,
+                             parse_mode="HTML")            
         # ---- MENU GERAL BANCOS -- 
         @bot.callback_query_handler(func=lambda clique: (clique.data.isdigit() or (clique.data.split(':')[-1] == 'backBancoEspec')))
         def menuEspecBanco(clique: types.CallbackQuery):
+
             bot.answer_callback_query(clique.id)
             mes_ano = datetime.now().strftime('%Y-%m')
             try:
@@ -150,13 +162,26 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
 
             tecladoEspecBanco.add(botaoEscolhaBanco)
 
-            bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano,bancoID)['total'],2)}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} {buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
-                             reply_markup=tecladoEspecBanco,
-                             parse_mode="HTML")
+
+            if (buscarModoEdicao(login)['modoEdicao'] == 0):
+                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano,bancoID)['total'],2)}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} {buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
+                                 reply_markup=tecladoEspecBanco,
+                                 parse_mode="HTML")
+            elif (buscarModoEdicao(login)['modoEdicao'] == 1):
+                bot.edit_message_text(f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano,bancoID)['total'],2)}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} {buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
+                                 clique.message.chat.id,clique.message.message_id,
+                                 reply_markup=tecladoEspecBanco,
+                                 parse_mode="HTML")
+            else:
+                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - {especificarBanco(bancoID)['nomeBanco'].upper()} {especificarBanco(bancoID)['emojiBanco']}</b>\n<i>Olá, Seja Bem-vindo ao {especificarBanco(bancoID)['nomeBanco']}!</i>\n\n━━━━━━━━━━━━━━\n<b>💰 Patrimônio: R$ {patrimonio}\n💵 Conta: R$ {saldo}\n🐷 Cofre: R$ {cofre}\n✅ Entrada: R$ {buscarMovTipoOper(1,mes_ano,bancoID)['total']}\n❌ Saida: R$ {round(buscarMovTipoOper(0,mes_ano,bancoID)['total'],2)}\n🕐 Última: {buscarUltMov(bancoID)['emojiCategoria']} {buscarUltMov(bancoID)['categoria']} · R$ {buscarUltMov(bancoID)['valorMov']}</b>\n━━━━━━━━━━━━━━\n\nQual operação deseja realizar?",
+                                 reply_markup=tecladoEspecBanco,
+                                 parse_mode="HTML")
+            
 
             ## ----- FUNÇÃO SAQUE ----
             @bot.callback_query_handler(func=lambda clique: (clique.data.startswith('saque') or clique.data.split(':')[-1] == 'backCategoriaSaque'))
             def menuCategSaque(clique: types.CallbackQuery):
+                
                 bot.answer_callback_query(clique.id)
                 bancoID = int(clique.data.split(':')[1]) # Manipulação de String, divindo em indice a cada ":" para puxar o id do banco
 
@@ -180,9 +205,20 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
 
                 tecladoCategSaque.add(botaoMenuBancoEspec)
 
-                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\nEm qual categoria esse gasto entra?",
-                                reply_markup=tecladoCategSaque,
-                                parse_mode="HTML")
+                if (buscarModoEdicao(login)['modoEdicao'] == 0):
+                    bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\nEm qual categoria esse gasto entra?",
+                                  reply_markup=tecladoCategSaque,
+                                  parse_mode="HTML")
+                elif (buscarModoEdicao(login)['modoEdicao'] == 1):
+                    bot.edit_message_text(f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\nEm qual categoria esse gasto entra?",
+                                          clique.message.chat.id,
+                                          clique.message.message_id,
+                                          reply_markup=tecladoCategSaque,
+                                          parse_mode="HTML")
+                else:
+                    bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\nEm qual categoria esse gasto entra?",
+                                  reply_markup=tecladoCategSaque,
+                                  parse_mode="HTML")
 
                 @bot.callback_query_handler(func=lambda clique: (clique.data.split(':')[-1] == 'retrySaque' or (especificarCateg(int(clique.data.split(':')[0]))['tipoTransf'] == 0)))
                 def digitarValorSaque(clique: types.CallbackQuery):
@@ -198,16 +234,28 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                     )
                     tecladoNavegacao.add(botaoCategoriaSaque)
 
-                    mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
+                    if (buscarModoEdicao(login)['modoEdicao'] == 0):
+                        mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
                                                 parse_mode="HTML",
                                                 reply_markup=tecladoNavegacao)
-                    
+                    elif (buscarModoEdicao(login)['modoEdicao'] == 1):
+                        mensagem = bot.edit_message_text(f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
+                                              clique.message.chat.id,
+                                              clique.message.message_id,
+                                              reply_markup=tecladoNavegacao,
+                                              parse_mode="HTML")
+                    else:
+                        mensagem = bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - SAQUE 💵⛔</b>\n\n<b>Banco: {especificarBanco(bancoID)['nomeBanco']} {especificarBanco(bancoID)['emojiBanco']}\nCategoria: {especificarCateg(categID)['nomeCategoria']} {especificarCateg(categID)['emojiCategoria']}\n💵 Saldo Disponível: R$ {especificarBanco(bancoID)['saldoBanco']}</b>\n\nDigite o valor do saque. Ex: 25.50",
+                                                 parse_mode="HTML",
+                                                 reply_markup=tecladoNavegacao)
+                        
                     bot.clear_step_handler_by_chat_id(clique.message.chat.id) #Limpa o passo pendente do usuário sempre que ele clica em Categorias
                     bot.register_next_step_handler(mensagem, processarValorSaque, bancoID, categID)
                     # Registra uma função para processar a próxima mensagem pelo usuário, passa
                     # as variaveis bancoID e categID como parametros
 
                 def processarValorSaque(msg: types.Message, bancoID: int, categID: int):
+
                     tecladoNavegacao = types.InlineKeyboardMarkup(row_width=1)
                     botaoRetry = types.InlineKeyboardButton(
                         "🔄 Tentar novamente",
@@ -242,7 +290,7 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                         tecladoNavegacao.add(botaoRetry, botaoBack)
                         bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - FALHA NO SAQUE 💵⛔</b>\n\n<b>Valor: R$ {valorSaque}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Valor do Saque deve ser somente números</i></b>",
                                         parse_mode="HTML",
-                                        reply_markup=tecladoNavegacao)  
+                                        reply_markup=tecladoNavegacao)
                     elif (valorSaque > saldoAtual):
                         tecladoNavegacao.add(botaoRetry, botaoBack)
                         bot.send_message(msg.chat.id,f'<b>PENGUIN BOT - FALHA NO SAQUE 💵⛔</b>\n\n<b>Valor: R$ {valorSaque}\n💵 Conta: R$ {saldoAtual}\n━━━━━━━━━━━━━━\n<i>⚠️ Faltam R$ {valorSaque - saldoAtual} para realização do Saque</i></b>',
@@ -286,10 +334,20 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                 
                 tecladoCategDepos.add(botaoMenuBancoEspec)
 
-                bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\nEm qual categoria esse depósito entra?",
-                                 parse_mode="HTML",
-                                 reply_markup=tecladoCategDepos)
-
+                if (buscarModoEdicao(login)['modoEdicao'] == 0):
+                    bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\nEm qual categoria esse depósito entra?",
+                                     parse_mode="HTML",
+                                     reply_markup=tecladoCategDepos)
+                elif (buscarModoEdicao(login)['modoEdicao'] == 1):
+                    bot.edit_message_text(f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\nEm qual categoria esse depósito entra?",
+                                          clique.message.chat.id,
+                                          clique.message.message_id,
+                                          parse_mode="HTML",
+                                          reply_markup=tecladoCategDepos)
+                else:
+                    bot.send_message(clique.message.chat.id,f"<b>PENGUIN BOT - DEPÓSITO 💵❇️</b>\nEm qual categoria esse depósito entra?",
+                                        parse_mode="HTML",
+                                        reply_markup=tecladoCategDepos)
                 @bot.callback_query_handler(func=lambda clique: int(especificarCateg(clique.data.split(':')[0])['tipoTransf']) == 1)
                 def digitarValorDepSald(clique: types.CallbackQuery):
                     tecladoNavegacao = types.InlineKeyboardMarkup(row_width=1)
@@ -615,14 +673,5 @@ def mostrarMenuPrincipal(msg:types.Message): #Define que o menu vai abrir quando
                         bot.send_message(msg.chat.id,f"<b>PENGUIN BOT - TRANSF. ENTRE BANCOS 🏦➡️🏦</b>\n\n<b>{especificarCateg(categID)['nomeCategoria']} 🏦➡️🏦  ·  R$ {valorTransf}\n{especificarBanco(bancoOrigem)['nomeBanco']} {especificarBanco(bancoOrigem)['emojiBanco']}: R$ {saldoAtualOrigem} → R$ {especificarBanco(bancoOrigem)['saldoBanco']}  ❌\n{especificarBanco(bancoDestino)['nomeBanco']} {especificarBanco(bancoDestino)['emojiBanco']}: R$ {saldoAtualDestino} → R$ {especificarBanco(bancoDestino)['saldoBanco']}  ✅\n\n{especificarBanco(bancoOrigem)['emojiBanco']} {especificarBanco(bancoOrigem)['nomeBanco']} transferiu este mês: R$ {buscarCategDep(categID,mes_ano,bancoOrigem)['total']}</b>",
                                          parse_mode="HTML",
                                          reply_markup=tecladoNavegacao)
-
-
-                #@bot.callback_query_handler(func=lambda clique: clique.data == 'transferenciaData' bancoID: bancoID)
-            #def digitarValorTransf(bancoID: bancoID, clique: types.CallbackQuery):
-
-            
-
-    #bot.answer_callback_query(chamada.id)
-    #bot.send_message(chamada.message.chat.id, resposta)
 
 bot.infinity_polling()

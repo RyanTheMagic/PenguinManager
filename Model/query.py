@@ -9,8 +9,8 @@ def query():
     cursor = conexao.cursor()
 
     cursor.execute('''
-    UPDATE RELATORIO_MOVIMENTACOES set bancoIDdestino = bancoID where numped <> 64 and categID <> 9 and bancoIDdestino is null
-''')
+    INSERT INTO USUARIOS (nomeUsuario,login,senha) values (?,?,?)
+''', ("Ryan Lucas", "RyanVAL000", "0989"))
 
     conexao.commit()
 

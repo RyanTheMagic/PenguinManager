@@ -6,6 +6,14 @@ cursor = conexao.cursor()
 cursor.executescript('''
     PRAGMA foreign_keys = ON;
 
+    CREATE TABLE IF NOT EXISTS USUARIOS (
+        tokenAccount INTEGER PRIMARY KEY AUTOINCREMENT,
+        nomeUsuario varchar(255) not null,
+        login varchar(255) not null unique collate nocase,
+        senha varchar(255) not null,
+        modoEdicao INTEGER NOT NULL DEFAULT 0 CHECK (modo_edicao IN (0, 1)),
+    );
+
     CREATE TABLE IF NOT EXISTS BANCOS_USUARIO (
         bancoID INTEGER PRIMARY KEY AUTOINCREMENT,
         nomeBanco varchar(255) not null,
